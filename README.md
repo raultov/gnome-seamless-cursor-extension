@@ -189,18 +189,35 @@ bus and a logind mock (python-dbusmock) first.
 
 ### Releasing
 
-Releases are cut from the **Actions** tab: open **Release**, choose **Run
-workflow** on `main` and enter the version (for example `0.1.0`). The workflow:
+Releases are automatic. After every push to `main` whose tests pass, the
+**Release** job of the CI workflow cuts a new version **if anything under
+`src/` changed** since the last tag. Changes that only touch documentation,
+tests or the workflows are not released.
 
-1. runs the whole CI suite;
-2. sets the version in `package.json` and `src/metadata.json` (`version-name`)
-   and commits it to `main` if it changed;
-3. creates the tag `vX.Y.Z`;
-4. builds the extension zip and publishes a GitHub release with it and
+The version follows [Conventional Commits](https://www.conventionalcommits.org)
+in the messages since the last tag:
+
+| Commits since the last release | Next version |
+|---|---|
+| any `feat:` | minor (`0.1.3` → `0.2.0`) |
+| a breaking change (`feat!:`, `fix!:` or a `BREAKING CHANGE:` footer) | major (`1.4.2` → `2.0.0`); minor while the version is `0.x` |
+| anything else (`fix:`, `perf:`, messages without a type) | patch (`0.1.0` → `0.1.1`) |
+
+The job (`scripts/release.sh`):
+
+1. sets the version in `package.json` and `src/metadata.json` (`version-name`)
+   and commits it to `main` as `chore(release): vX.Y.Z`;
+2. creates the tag `vX.Y.Z`;
+3. builds the extension zip and publishes a GitHub release with it and
    generated release notes.
 
-If `main` is protected, allow GitHub Actions to push to it, or the commit and
-tag step fails. The same version change can be made locally with
+To release on demand or with an exact version (for example `1.0.0`), open the
+**CI** workflow in the **Actions** tab, choose **Run workflow** on `main` and
+fill in the version, or leave it empty for the automatic one.
+
+If two pushes land close together, only the run for the newest commit
+releases. If `main` is protected, allow GitHub Actions to push to it, or the
+release fails. The version can also be set locally with
 `make version VERSION=X.Y.Z`.
 
 ### Publishing on extensions.gnome.org
@@ -225,10 +242,12 @@ tests/
   unit/          Node.js unit tests
   integration/   headless GNOME Shell end-to-end tests
 scripts/
+  release.sh       cut a release (run by CI)
+  versioning.mjs   next version from Conventional Commits (unit tested)
+  next-version.mjs
   set-version.mjs
 .github/workflows/
-  ci.yml         tests on every push and pull request
-  release.yml    manual release: version, tag, zip, GitHub release
+  ci.yml           tests on every push and pull request, release on main
 ```
 
 ## License

@@ -1,10 +1,18 @@
 name: CI
 
+# Every push to main that passes the tests cuts a release when src/ changed
+# (see the release job). "Run workflow" on main releases on demand, optionally
+# with an exact version.
 on:
   push:
     branches: [main]
   pull_request:
-  workflow_call:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release this exact version (MAJOR.MINOR.PATCH). Leave empty for the automatic version.
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -57,3 +65,33 @@ jobs:
         with:
           name: gnome-shell-logs
           path: ${{ runner.temp }}/shell-logs
+
+  release:
+    name: Release
+    needs: [unit, integration]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # The version is computed from Conventional Commits since the last tag:
+      # feat -> minor, breaking change -> major (minor while 0.x), else patch.
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          scripts/release.sh "$VERSION"
