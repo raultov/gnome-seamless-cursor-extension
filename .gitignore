@@ -1,0 +1,5 @@
+dist/
+node_modules/
+src/schemas/gschemas.compiled
+*.zip
+.idea/

@@ -1,0 +1,11 @@
+{
+  "name": "gnome-seamless-cursor-extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Development tooling for the Seamless Cursor GNOME Shell extension",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/unit/*.test.js\""
+  }
+}

@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Unit tests and checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Install glib-compile-schemas
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libglib2.0-bin
+
+      - name: Unit tests, syntax and schema checks
+        run: make check
+
+      - name: Package
+        run: make pack
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: extension-zip
+          path: dist/*.shell-extension.zip
+
+  integration:
+    name: Integration tests (headless GNOME Shell 50)
+    runs-on: ubuntu-latest
+    # The runner images ship an older GNOME; Ubuntu 26.04 has GNOME Shell 50.
+    container:
+      image: ubuntu:26.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install GNOME Shell and test dependencies
+        run: bash tests/integration/install-deps.sh
+
+      - name: Integration tests
+        env:
+          MSTEST_KEEP_LOGS: ${{ runner.temp }}/shell-logs
+        run: bash tests/integration/run-in-container.sh
+
+      - name: Upload GNOME Shell logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gnome-shell-logs
+          path: ${{ runner.temp }}/shell-logs

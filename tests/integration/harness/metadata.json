@@ -1,0 +1,8 @@
+{
+  "uuid": "harness@seamless-cursor-tests",
+  "name": "Seamless Cursor test harness",
+  "description": "Drives a virtual pointer across monitor edges inside a headless GNOME Shell. Only used by tests/integration/run.sh.",
+  "shell-version": [
+    "50"
+  ]
+}

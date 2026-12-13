@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.seamless-cursor" path="/org/gnome/shell/extensions/seamless-cursor/">
+    <key name="mapping-mode" type="s">
+      <choices>
+        <choice value="proportional"/>
+        <choice value="clamp"/>
+      </choices>
+      <default>'proportional'</default>
+      <summary>How the pointer position is mapped when crossing between monitors</summary>
+      <description>"proportional" maps the position relative to the size of each side (top to top, bottom to bottom). "clamp" keeps the position and only moves the pointer to the nearest point where the edges do not overlap.</description>
+    </key>
+    <key name="pressure-threshold" type="i">
+      <range min="0" max="500"/>
+      <default>0</default>
+      <summary>Edge resistance in pixels</summary>
+      <description>Distance the pointer has to be pushed against a shared edge before it crosses to the other monitor. 0 crosses immediately.</description>
+    </key>
+    <key name="warp-while-dragging" type="b">
+      <default>false</default>
+      <summary>Remap the pointer while a window is being moved or resized</summary>
+      <description>When disabled, window drags cross shared edges with the default GNOME behaviour.</description>
+    </key>
+    <key name="suppress-hot-corners" type="b">
+      <default>true</default>
+      <summary>Remove hot corners that lie on a shared edge</summary>
+      <description>GNOME adds a hot corner to every top corner without a monitor beside it. When this extension connects that corner to a neighbouring monitor, the hot corner blocks the crossing and opens the overview. This removes only those hot corners.</description>
+    </key>
+    <key name="debug" type="b">
+      <default>false</default>
+      <summary>Debug logging</summary>
+      <description>Log detected seams and every crossing to the system journal.</description>
+    </key>
+  </schema>
+</schemalist>

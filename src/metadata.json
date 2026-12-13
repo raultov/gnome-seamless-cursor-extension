@@ -1,0 +1,11 @@
+{
+  "uuid": "seamless-cursor@raultov.github.io",
+  "name": "Seamless Cursor",
+  "description": "Moves the mouse pointer between monitors of different sizes or resolutions proportionally, so it never gets stuck where a taller monitor meets a shorter one (for example an ultrawide next to a 1080p screen). Top edge maps to top edge, bottom to bottom. Works with any multi-monitor layout, side by side or stacked.",
+  "shell-version": [
+    "50"
+  ],
+  "url": "https://github.com/raultov/gnome-seamless-cursor-extension",
+  "settings-schema": "org.gnome.shell.extensions.seamless-cursor",
+  "version-name": "0.1.0"
+}
